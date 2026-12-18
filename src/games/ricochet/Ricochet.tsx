@@ -1,20 +1,22 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { Link } from '@tanstack/react-router'
 import { Button } from '../../components/Button'
-import { Modal } from '../../components/Modal'
-import { TitleBar } from '../../components/TitleBar'
+import { DifficultyPicker } from '../../components/DifficultyPicker'
+import { GameHeader } from '../../components/GameHeader'
 import './Ricochet.css'
 
 const GRID_SIZE = 6
-const DEFLECTOR_COUNT = 4
-const MINIMUM_BOUNCES = 2
-const PREVIEW_DURATION = 2600
+const LEVELS = {
+  Easy: { count: 2, minBounces: 1, previewMs: 3500 },
+  Normal: { count: 4, minBounces: 2, previewMs: 2600 },
+  Hard: { count: 6, minBounces: 3, previewMs: 2200 },
+}
 const RESULT_DURATION = 1200
 const BEST_STREAK_STORAGE_KEY = 'games:ricochet-best:v1'
 
 type Direction = 'north' | 'east' | 'south' | 'west'
 type Side = Direction
 type DeflectorOrientation = 'slash' | 'backslash'
+type Difficulty = keyof typeof LEVELS
 type Phase = 'idle' | 'preview' | 'guessing' | 'correct' | 'lost'
 
 type Gate = {
@@ -221,11 +223,12 @@ function shuffledCellIndexes() {
   return indexes
 }
 
-function createPuzzle(): Puzzle {
+function createPuzzle(difficulty: Difficulty): Puzzle {
+  const { count, minBounces } = LEVELS[difficulty]
   for (let attempt = 0; attempt < 2000; attempt += 1) {
     const entrance = GATES[Math.floor(Math.random() * GATES.length)]
     const deflectors = shuffledCellIndexes()
-      .slice(0, DEFLECTOR_COUNT)
+      .slice(0, count)
       .map((cellIndex) => ({
         row: Math.floor(cellIndex / GRID_SIZE),
         column: cellIndex % GRID_SIZE,
@@ -238,7 +241,7 @@ function createPuzzle(): Puzzle {
 
     if (
       trace &&
-      trace.bounceCount >= MINIMUM_BOUNCES &&
+      trace.bounceCount >= minBounces &&
       !gatesMatch(entrance, trace.exit)
     ) {
       return { entrance, deflectors, trace }
@@ -246,12 +249,15 @@ function createPuzzle(): Puzzle {
   }
 
   const entrance = { side: 'west' as const, index: 2 }
-  const deflectors: Deflector[] = [
+  const fallback: Deflector[] = [
     { row: 2, column: 2, orientation: 'slash' },
     { row: 0, column: 2, orientation: 'backslash' },
+    { row: 0, column: 0, orientation: 'slash' },
+    { row: 3, column: 3, orientation: 'slash' },
     { row: 4, column: 4, orientation: 'slash' },
     { row: 1, column: 5, orientation: 'backslash' },
   ]
+  const deflectors = fallback.slice(0, count)
   const trace = tracePuzzle(entrance, deflectors)
 
   if (!trace) {
@@ -261,9 +267,16 @@ function createPuzzle(): Puzzle {
   return { entrance, deflectors, trace }
 }
 
-function loadBestStreak() {
+function streakKey(difficulty: Difficulty) {
+  // Existing scores were earned under Normal rules.
+  return difficulty === 'Normal'
+    ? BEST_STREAK_STORAGE_KEY
+    : `${BEST_STREAK_STORAGE_KEY}:${difficulty}`
+}
+
+function loadBestStreak(difficulty: Difficulty) {
   try {
-    const storedValue = window.localStorage.getItem(BEST_STREAK_STORAGE_KEY)
+    const storedValue = window.localStorage.getItem(streakKey(difficulty))
     const parsedValue = Number.parseInt(storedValue ?? '', 10)
 
     return Number.isSafeInteger(parsedValue) && parsedValue >= 0
@@ -274,10 +287,10 @@ function loadBestStreak() {
   }
 }
 
-function saveBestStreak(bestStreak: number) {
+function saveBestStreak(difficulty: Difficulty, bestStreak: number) {
   try {
     window.localStorage.setItem(
-      BEST_STREAK_STORAGE_KEY,
+      streakKey(difficulty),
       bestStreak.toString(),
     )
   } catch {
@@ -296,7 +309,14 @@ function gateLabel(gate: Gate) {
 }
 
 function Ricochet() {
-  const [bestStreak, setBestStreak] = useState(loadBestStreak)
+  const [difficulty, setDifficulty] = useState<Difficulty>('Normal')
+  const { count, previewMs } = LEVELS[difficulty]
+  const [bestStreaks, setBestStreaks] = useState(() => ({
+    Easy: loadBestStreak('Easy'),
+    Normal: loadBestStreak('Normal'),
+    Hard: loadBestStreak('Hard'),
+  }))
+  const bestStreak = bestStreaks[difficulty]
   const [phase, setPhase] = useState<Phase>('idle')
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null)
   const [selectedExit, setSelectedExit] = useState<Gate | null>(null)
@@ -314,18 +334,18 @@ function Ricochet() {
           return
         }
 
-        setPuzzle(createPuzzle())
+        setPuzzle(createPuzzle(difficulty))
         setSelectedExit(null)
         setPhase('preview')
       },
-      phase === 'preview' ? PREVIEW_DURATION : RESULT_DURATION,
+      phase === 'preview' ? previewMs : RESULT_DURATION,
     )
 
     return () => window.clearTimeout(timeoutId)
-  }, [phase])
+  }, [difficulty, phase, previewMs])
 
   function startRun() {
-    setPuzzle(createPuzzle())
+    setPuzzle(createPuzzle(difficulty))
     setSelectedExit(null)
     setStreak(0)
     setPhase('preview')
@@ -345,15 +365,10 @@ function Ricochet() {
 
     const nextStreak = streak + 1
     setStreak(nextStreak)
-    setBestStreak((currentBest) => {
-      const nextBest = Math.max(currentBest, nextStreak)
-
-      if (nextBest !== currentBest) {
-        saveBestStreak(nextBest)
-      }
-
-      return nextBest
-    })
+    if (nextStreak > bestStreak) {
+      setBestStreaks({ ...bestStreaks, [difficulty]: nextStreak })
+      saveBestStreak(difficulty, nextStreak)
+    }
     setPhase('correct')
   }
 
@@ -362,11 +377,21 @@ function Ricochet() {
   const pathPoints = puzzle?.trace.points
     .map((point) => `${point.x * 100},${point.y * 100}`)
     .join(' ')
+  const isPlaying = phase !== 'idle' && phase !== 'lost'
+
+  function changeDifficulty(next: Difficulty) {
+    setDifficulty(next)
+    setPhase('idle')
+    setPuzzle(null)
+    setSelectedExit(null)
+    setStreak(0)
+  }
+
   const status =
     phase === 'idle'
-      ? 'Ready to trace the hidden route.'
+      ? `${count} deflectors · ${previewMs / 1000}s preview`
       : phase === 'preview'
-        ? 'Memorize the four deflectors.'
+        ? `Memorize the ${count} deflectors.`
         : phase === 'guessing'
           ? 'The deflectors are hidden. Choose the exit.'
           : phase === 'correct'
@@ -374,155 +399,142 @@ function Ricochet() {
             : `Run over. The ball exited through ${puzzle ? gateLabel(puzzle.trace.exit) : 'another gate'}.`
 
   return (
-    <main className="page-shell ricochet-page">
-      <TitleBar label="GAMES.SECONA.DEV / RICOCHET">
-        <Link className="game-back-link" to="/">
-          ← HOME
-        </Link>
-        <Modal
-          closeLabel="Close game information"
-          description="Memorize four angled deflectors, then predict where the hidden route will leave the board."
-          eyebrow="RICOCHET"
-          trigger={
-            <Button
-              aria-label="About Ricochet"
-              title="About Ricochet"
-              type="button"
-              variant="icon"
-            >
-              <span aria-hidden="true">i</span>
-            </Button>
-          }
-          title="Ricochet"
-        >
-          <p>
-            The ball travels in a straight line and turns 90° whenever it
-            strikes a deflector. One wrong exit ends the run.
+    <main className="game-page">
+      <GameHeader
+        title="Ricochet"
+        description={`Memorize ${count} deflectors in ${previewMs / 1000} seconds, then predict the exit. The ball hits at least ${LEVELS[difficulty].minBounces} of them.`}
+      >
+        <p>
+          The ball travels in a straight line and turns 90° whenever it
+          strikes a deflector. One wrong exit ends the run.
+        </p>
+      </GameHeader>
+
+      <section className="game-console ricochet-console" aria-label="Ricochet game">
+        <DifficultyPicker
+          levels={LEVELS}
+          disabled={isPlaying}
+          onChange={changeDifficulty}
+          value={difficulty}
+        />
+        <div className="game-console__header">
+          <p className="game-status" aria-live="polite">
+            {status}
           </p>
-        </Modal>
-      </TitleBar>
-
-      <div className="ricochet-content">
-        <section className="game-console ricochet-console" aria-label="Ricochet game">
-          <div className="game-console__header">
-            <p className="game-status" aria-live="polite">
-              {status}
+          <div className="ricochet-scores" aria-label="Score">
+            <p className="game-progress">
+              {streak.toString().padStart(2, '0')} STREAK
             </p>
-            <div className="ricochet-scores" aria-label="Score">
-              <p className="game-progress">
-                {streak.toString().padStart(2, '0')} STREAK
-              </p>
-              <p className="ricochet-best">
-                BEST {bestStreak.toString().padStart(2, '0')}
-              </p>
-            </div>
+            <p className="ricochet-best">
+              BEST {bestStreak.toString().padStart(2, '0')}
+            </p>
           </div>
+        </div>
 
-          <div
-            className={`ricochet-field ricochet-field--${phase}`}
-            aria-label="Six by six Ricochet board"
-          >
-            <div className="ricochet-board">
-              {Array.from({ length: GRID_SIZE * GRID_SIZE }, (_, index) => {
-                const row = Math.floor(index / GRID_SIZE)
-                const column = index % GRID_SIZE
-                const deflector = puzzle?.deflectors.find(
-                  (item) => item.row === row && item.column === column,
-                )
-
-                return (
-                  <div className="ricochet-cell" key={index}>
-                    {showDeflectors && deflector ? (
-                      <span
-                        aria-hidden="true"
-                        className={`ricochet-deflector ricochet-deflector--${deflector.orientation}`}
-                      />
-                    ) : null}
-                  </div>
-                )
-              })}
-
-              {isResult && pathPoints ? (
-                <svg
-                  aria-hidden="true"
-                  className="ricochet-trace"
-                  viewBox={`0 0 ${GRID_SIZE * 100} ${GRID_SIZE * 100}`}
-                >
-                  <polyline
-                    className="ricochet-trace__line"
-                    pathLength="1"
-                    points={pathPoints}
-                  />
-                </svg>
-              ) : null}
-
-              {phase === 'idle' ? (
-                <p className="ricochet-board__idle">TRACE THE UNSEEN</p>
-              ) : null}
-            </div>
-
-            {GATES.map((gate) => {
-              const isEntrance = puzzle
-                ? gatesMatch(gate, puzzle.entrance)
-                : false
-              const isVisibleEntrance = isEntrance && phase !== 'preview'
-              const isCorrectExit =
-                isResult && puzzle
-                  ? gatesMatch(gate, puzzle.trace.exit)
-                  : false
-              const isWrongExit =
-                phase === 'lost' && selectedExit
-                  ? gatesMatch(gate, selectedExit)
-                  : false
+        <div
+          className={`ricochet-field ricochet-field--${phase}`}
+          aria-label="Six by six Ricochet board"
+        >
+          <div className="ricochet-board">
+            {Array.from({ length: GRID_SIZE * GRID_SIZE }, (_, index) => {
+              const row = Math.floor(index / GRID_SIZE)
+              const column = index % GRID_SIZE
+              const deflector = puzzle?.deflectors.find(
+                (item) => item.row === row && item.column === column,
+              )
 
               return (
-                <Button
-                  aria-label={
-                    isVisibleEntrance
-                      ? `Ball entrance, ${gateLabel(gate)}`
-                      : `Choose ${gateLabel(gate)}`
-                  }
-                  aria-pressed={
-                    selectedExit ? gatesMatch(gate, selectedExit) : false
-                  }
-                  className={`ricochet-gate ricochet-gate--${gate.side}${isVisibleEntrance ? ' is-entrance' : ''}${isCorrectExit ? ' is-correct' : ''}${isWrongExit ? ' is-wrong' : ''}`}
-                  disabled={phase !== 'guessing' || isEntrance}
-                  key={gateKey(gate)}
-                  onClick={() => chooseExit(gate)}
-                  style={gatePositionStyle(gate)}
-                  type="button"
-                  variant="tile"
-                >
-                  {isVisibleEntrance ? (
-                    <span className="ricochet-ball" aria-hidden="true" />
+                <div className="ricochet-cell" key={index}>
+                  {showDeflectors && deflector ? (
+                    <span
+                      aria-hidden="true"
+                      className={`ricochet-deflector ricochet-deflector--${deflector.orientation}`}
+                    />
                   ) : null}
-                  {isCorrectExit ? (
-                    <span className="ricochet-gate__mark" aria-hidden="true">
-                      ✓
-                    </span>
-                  ) : null}
-                  {isWrongExit ? (
-                    <span className="ricochet-gate__mark" aria-hidden="true">
-                      ×
-                    </span>
-                  ) : null}
-                </Button>
+                </div>
               )
             })}
+
+            {isResult && pathPoints ? (
+              <svg
+                aria-hidden="true"
+                className="ricochet-trace"
+                viewBox={`0 0 ${GRID_SIZE * 100} ${GRID_SIZE * 100}`}
+              >
+                <polyline
+                  className="ricochet-trace__line"
+                  pathLength="1"
+                  points={pathPoints}
+                />
+              </svg>
+            ) : null}
+
+            {phase === 'idle' ? (
+              <p className="ricochet-board__idle">TRACE THE UNSEEN</p>
+            ) : null}
           </div>
 
-          <Button
-            aria-hidden={phase !== 'idle' && phase !== 'lost'}
-            className={phase !== 'idle' && phase !== 'lost' ? 'is-hidden' : undefined}
-            disabled={phase !== 'idle' && phase !== 'lost'}
-            onClick={startRun}
-            type="button"
-            variant="action"
-          >
-            {phase === 'idle' ? 'Start tracing' : 'New run'} <span>↗</span>
-          </Button>
-        </section>
-      </div>
+          {GATES.map((gate) => {
+            const isEntrance = puzzle
+              ? gatesMatch(gate, puzzle.entrance)
+              : false
+            const isVisibleEntrance = isEntrance && phase !== 'preview'
+            const isCorrectExit =
+              isResult && puzzle
+                ? gatesMatch(gate, puzzle.trace.exit)
+                : false
+            const isWrongExit =
+              phase === 'lost' && selectedExit
+                ? gatesMatch(gate, selectedExit)
+                : false
+
+            return (
+              <Button
+                aria-label={
+                  isVisibleEntrance
+                    ? `Ball entrance, ${gateLabel(gate)}`
+                    : `Choose ${gateLabel(gate)}`
+                }
+                aria-pressed={
+                  selectedExit ? gatesMatch(gate, selectedExit) : false
+                }
+                className={`ricochet-gate ricochet-gate--${gate.side}${isVisibleEntrance ? ' is-entrance' : ''}${isCorrectExit ? ' is-correct' : ''}${isWrongExit ? ' is-wrong' : ''}`}
+                disabled={phase !== 'guessing' || isEntrance}
+                key={gateKey(gate)}
+                onClick={() => chooseExit(gate)}
+                style={gatePositionStyle(gate)}
+                type="button"
+                variant="tile"
+              >
+                {isVisibleEntrance ? (
+                  <span className="ricochet-ball" aria-hidden="true" />
+                ) : null}
+                {isCorrectExit ? (
+                  <span className="ricochet-gate__mark" aria-hidden="true">
+                    ✓
+                  </span>
+                ) : null}
+                {isWrongExit ? (
+                  <span className="ricochet-gate__mark" aria-hidden="true">
+                    ×
+                  </span>
+                ) : null}
+              </Button>
+            )
+          })}
+        </div>
+
+        <Button
+          aria-hidden={isPlaying}
+          className={isPlaying ? 'is-hidden' : undefined}
+          disabled={isPlaying}
+          onClick={startRun}
+          type="button"
+          variant="action"
+        >
+          {phase === 'idle' ? 'Start tracing' : 'New run'}
+        </Button>
+      </section>
     </main>
   )
 }

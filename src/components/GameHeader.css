@@ -1,0 +1,49 @@
+.game-header {
+  width: min(100%, 700px);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 6px;
+}
+
+.game-header h1 {
+  color: var(--gold);
+  font: 700 clamp(22px, 6.3vw, 44px)/1 var(--display);
+  text-shadow: 0 3px #a03d41, 0 6px var(--ink);
+}
+
+.game-back {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 9px;
+  min-height: 44px;
+  padding-inline: 6px;
+  font: 12px var(--label);
+  text-transform: uppercase;
+}
+
+.game-back .pixel-arrow {
+  transform: rotate(180deg);
+}
+
+.game-back:hover {
+  color: var(--mint);
+}
+
+.game-header .game-button {
+  justify-self: end;
+}
+
+@media (max-width: 560px) {
+  .game-back {
+    width: 40px;
+    justify-content: center;
+    background: var(--panel);
+    border: 3px solid var(--rim);
+  }
+
+  .game-back span:last-child {
+    display: none;
+  }
+}

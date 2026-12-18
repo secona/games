@@ -1,39 +1,17 @@
 <!doctype html>
-<html lang="en" data-theme="monochrome">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#ffd400" />
+    <meta name="theme-color" content="#111032" />
     <meta name="description" content="A collection of quick browser games." />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="GAMES" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <script>
-      (() => {
-        const themeColors = {
-          monochrome: '#e8e8e8',
-          'catppuccin-latte': '#8839ef',
-          'primer-colorblind': '#0969da',
-          'tokyo-night-light': '#2959aa',
-        }
-
-        try {
-          const theme = window.localStorage.getItem('games:theme:v1')
-
-          if (theme && Object.hasOwn(themeColors, theme)) {
-            document.documentElement.dataset.theme = theme
-            document.querySelector('meta[name="theme-color"]').content =
-              themeColors[theme]
-          }
-        } catch {
-          // Monochrome remains the default when storage is unavailable.
-        }
-      })()
-    </script>
-    <title>GAMES — games.secona.dev</title>
+    <title>GAMES</title>
   </head>
   <body>
     <div id="root"></div>

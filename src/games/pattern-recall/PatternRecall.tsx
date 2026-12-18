@@ -1,18 +1,23 @@
 import { useEffect, useState } from 'react'
-import { Link } from '@tanstack/react-router'
 import { Button } from '../../components/Button'
-import { Modal } from '../../components/Modal'
-import { TitleBar } from '../../components/TitleBar'
+import { DifficultyPicker } from '../../components/DifficultyPicker'
+import { GameHeader } from '../../components/GameHeader'
 import './PatternRecall.css'
 
 const GRID_SIZE = 5
 const TILE_COUNT = GRID_SIZE * GRID_SIZE
-const TARGET_COUNT = 6
-const REVEAL_DURATION = 2600
 
+const LEVELS = {
+  Easy: { targets: 4, previewMs: 3500 },
+  Normal: { targets: 6, previewMs: 2600 },
+  Hard: { targets: 9, previewMs: 2000 },
+  'Very Hard': { targets: 9, previewMs: 250 },
+}
+
+type Difficulty = keyof typeof LEVELS
 type Phase = 'idle' | 'revealing' | 'recall' | 'won' | 'lost'
 
-function createPattern() {
+function createPattern(targets: number) {
   const positions = Array.from({ length: TILE_COUNT }, (_, index) => index)
 
   for (let index = positions.length - 1; index > 0; index -= 1) {
@@ -23,10 +28,12 @@ function createPattern() {
     ]
   }
 
-  return new Set(positions.slice(0, TARGET_COUNT))
+  return new Set(positions.slice(0, targets))
 }
 
 function PatternRecall() {
+  const [difficulty, setDifficulty] = useState<Difficulty>('Normal')
+  const { targets, previewMs } = LEVELS[difficulty]
   const [pattern, setPattern] = useState<Set<number>>(() => new Set())
   const [selected, setSelected] = useState<Set<number>>(() => new Set())
   const [phase, setPhase] = useState<Phase>('idle')
@@ -38,13 +45,13 @@ function PatternRecall() {
 
     const timeoutId = window.setTimeout(() => {
       setPhase('recall')
-    }, REVEAL_DURATION)
+    }, previewMs)
 
     return () => window.clearTimeout(timeoutId)
-  }, [phase])
+  }, [phase, previewMs])
 
   function startRound() {
-    setPattern(createPattern())
+    setPattern(createPattern(targets))
     setSelected(new Set())
     setPhase('revealing')
   }
@@ -63,15 +70,24 @@ function PatternRecall() {
     nextSelected.add(index)
     setSelected(nextSelected)
 
-    if (nextSelected.size === TARGET_COUNT) {
+    if (nextSelected.size === targets) {
       setPhase('won')
     }
   }
 
   const isGameOver = phase === 'won' || phase === 'lost'
+  const isPlaying = !isGameOver && phase !== 'idle'
+
+  function changeDifficulty(next: Difficulty) {
+    setDifficulty(next)
+    setPhase('idle')
+    setPattern(new Set())
+    setSelected(new Set())
+  }
+
   const status =
     phase === 'idle'
-      ? 'Ready when you are.'
+      ? `${targets} tiles · ${previewMs / 1000}s preview`
       : phase === 'revealing'
         ? 'Memorize the pattern.'
         : phase === 'recall'
@@ -81,77 +97,63 @@ function PatternRecall() {
             : 'That tile was not part of the pattern.'
 
   return (
-    <main className="page-shell pattern-recall-page">
-      <TitleBar label="GAMES.SECONA.DEV / PATTERN RECALL">
-        <Link className="game-back-link" to="/">
-          ← HOME
-        </Link>
-        <Modal
-          closeLabel="Close game information"
-          description="Watch the six highlighted tiles, then find them again after the pattern disappears."
-          eyebrow="PATTERN RECALL"
-          trigger={
-            <Button
-              aria-label="About Pattern Recall"
-              title="About Pattern Recall"
-              type="button"
-              variant="icon"
-            >
-              <span aria-hidden="true">i</span>
-            </Button>
-          }
-          title="Pattern Recall"
+    <main className="game-page">
+      <GameHeader
+        title="Pattern Recall"
+        description={`Memorize ${targets} highlighted tiles in ${previewMs / 1000} seconds, then find them again.`}
+      >
+        <p>Pick every matching tile to win. One wrong choice ends the round.</p>
+      </GameHeader>
+
+      <section className="game-console pattern-console" aria-label="Pattern Recall game">
+        <DifficultyPicker
+          levels={LEVELS}
+          disabled={isPlaying}
+          onChange={changeDifficulty}
+          value={difficulty}
+        />
+        <div className="game-console__header">
+          <p className="game-status" aria-live="polite">
+            {status}
+          </p>
+          <p className="game-progress">
+            {selected.size.toString().padStart(2, '0')} /{' '}
+            {targets.toString().padStart(2, '0')}
+          </p>
+        </div>
+
+        <div className="memory-board" role="grid" aria-label="5 by 5 memory board">
+          {Array.from({ length: TILE_COUNT }, (_, index) => {
+            const isRevealed = phase === 'revealing' && pattern.has(index)
+            const isAnswer = phase === 'lost' && pattern.has(index)
+            const isSelected = selected.has(index)
+
+            return (
+              <Button
+                className={`memory-tile${isRevealed ? ' is-revealed' : ''}${isAnswer ? ' is-answer' : ''}${isSelected ? ' is-selected' : ''}`}
+                disabled={phase !== 'recall'}
+                key={index}
+                onClick={() => selectTile(index)}
+                type="button"
+                variant="tile"
+                aria-label={`Tile ${index + 1}${isRevealed || isAnswer ? ', highlighted' : ''}`}
+                aria-pressed={isSelected}
+              />
+            )
+          })}
+        </div>
+
+        <Button
+          aria-hidden={isPlaying}
+          className={isPlaying ? 'is-hidden' : undefined}
+          disabled={isPlaying}
+          onClick={startRound}
+          type="button"
+          variant="action"
         >
-          <p>Pick every matching tile to win. One wrong choice ends the round.</p>
-        </Modal>
-      </TitleBar>
-
-      <div className="pattern-recall-content">
-        <section className="game-console" aria-label="Pattern Recall game">
-          <div className="game-console__header">
-            <p className="game-status" aria-live="polite">
-              {status}
-            </p>
-            <p className="game-progress">
-              {selected.size.toString().padStart(2, '0')} /{' '}
-              {TARGET_COUNT.toString().padStart(2, '0')}
-            </p>
-          </div>
-
-          <div className="memory-board" role="grid" aria-label="5 by 5 memory board">
-            {Array.from({ length: TILE_COUNT }, (_, index) => {
-              const isRevealed = phase === 'revealing' && pattern.has(index)
-              const isAnswer = phase === 'lost' && pattern.has(index)
-              const isSelected = selected.has(index)
-
-              return (
-                <Button
-                  className={`memory-tile${isRevealed ? ' is-revealed' : ''}${isAnswer ? ' is-answer' : ''}${isSelected ? ' is-selected' : ''}`}
-                  disabled={phase !== 'recall'}
-                  key={index}
-                  onClick={() => selectTile(index)}
-                  type="button"
-                  variant="tile"
-                  aria-label={`Tile ${index + 1}${isRevealed || isAnswer ? ', highlighted' : ''}`}
-                  aria-pressed={isSelected}
-                />
-              )
-            })}
-          </div>
-
-          <Button
-            aria-hidden={!isGameOver && phase !== 'idle'}
-            className={!isGameOver && phase !== 'idle' ? 'is-hidden' : undefined}
-            disabled={!isGameOver && phase !== 'idle'}
-            onClick={startRound}
-            type="button"
-            variant="action"
-          >
-            {phase === 'idle' ? 'Start round' : 'Play again'} <span>↗</span>
-          </Button>
-        </section>
-      </div>
-
+          {phase === 'idle' ? 'Start round' : 'Play again'}
+        </Button>
+      </section>
     </main>
   )
 }

@@ -1,5 +1,5 @@
 import { Dialog } from '@base-ui/react/dialog'
-import type { ReactElement, ReactNode } from 'react'
+import { useRef, type ReactElement, type ReactNode } from 'react'
 import { Button } from './Button'
 import './Modal.css'
 
@@ -28,6 +28,7 @@ function Modal({
   open,
   onOpenChange,
 }: ModalProps) {
+  const triggerRef = useRef<HTMLButtonElement>(null)
   const popupClassName = ['game-modal', className].filter(Boolean).join(' ')
 
   return (
@@ -36,12 +37,12 @@ function Modal({
       onOpenChange={onOpenChange}
       open={open}
     >
-      <Dialog.Trigger render={trigger} />
+      <Dialog.Trigger ref={triggerRef} render={trigger} />
 
       <Dialog.Portal>
         <Dialog.Backdrop className="game-modal-backdrop" />
         <Dialog.Viewport className="game-modal-viewport">
-          <Dialog.Popup className={popupClassName}>
+          <Dialog.Popup className={popupClassName} finalFocus={triggerRef}>
             <div className="game-modal__header">
               <div className="game-modal__eyebrow">{eyebrow}</div>
               <Dialog.Close

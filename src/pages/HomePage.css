@@ -1,0 +1,225 @@
+.lobby {
+  min-height: 100svh;
+  padding: clamp(18px, 4svh, 42px) 4% 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-picker {
+  margin: auto;
+  width: min(100%, 976px);
+  padding: 2svh 0 11svh;
+  text-align: center;
+}
+
+.game-picker h1 {
+  position: relative;
+  width: min(70%, 55svh, 483px);
+  margin: auto;
+}
+
+.game-picker h1 img {
+  width: 100%;
+}
+
+.game-picker h1::before,
+.game-picker h1::after {
+  content: '';
+  position: absolute;
+  top: 14%;
+  right: 100%;
+  width: 18%;
+  height: 74%;
+  background: url('/sparkles.svg') center / contain no-repeat;
+}
+
+.game-picker h1::after {
+  left: 100%;
+  transform: rotate(180deg);
+}
+
+.game-picker h2 {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  margin: clamp(10px, 2svh, 20px) 0 clamp(24px, 5svh, 54px);
+  color: var(--subtle-ink);
+  font: clamp(12px, 1.6vw, 16px) var(--label);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-shadow: 0 3px var(--ink);
+}
+
+.game-picker h2::before,
+.game-picker h2::after {
+  content: '';
+  width: min(12%, 80px);
+  height: 3px;
+  background: var(--rim);
+}
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(16px, 2.2vw, 32px);
+}
+
+.game-slot {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  justify-items: center;
+  align-items: center;
+  padding: clamp(20px, 3.8svh, 36px) clamp(16px, 2vw, 28px) 28px;
+  transition: transform 120ms steps(2);
+  filter: drop-shadow(0 6px var(--ink));
+}
+
+.game-slot:first-child {
+  --primary: var(--mint);
+}
+
+.game-slot:nth-child(2) {
+  --primary: var(--pink);
+}
+
+.game-slot::before,
+.game-slot::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  clip-path: var(--corners);
+  background: var(--rim);
+  box-shadow: inset 0 -5px #554998;
+}
+
+.game-slot::after {
+  inset: 4px;
+  background: var(--panel);
+  box-shadow: inset 0 5px #403773, inset 0 -5px #181539;
+}
+
+.game-slot img {
+  width: clamp(110px, 18svh, 156px);
+  max-width: 90%;
+  margin-bottom: clamp(10px, 2svh, 20px);
+}
+
+.game-slot__name {
+  font: 700 clamp(22px, 2.9vw, 32px)/1.1 var(--display);
+  text-shadow: 0 3px var(--ink);
+}
+
+.game-slot__description {
+  max-width: 23ch;
+  align-self: start;
+  margin: 10px 0 clamp(16px, 3svh, 28px);
+  color: var(--subtle-ink);
+  text-wrap: balance;
+  font-size: clamp(19px, 1.8vw, 22px);
+}
+
+.play {
+  width: 100%;
+}
+
+.game-slot:is(:hover, :focus-visible) {
+  transform: translateY(-6px);
+}
+
+.game-slot:is(:hover, :focus-visible)::before {
+  background: var(--primary);
+}
+
+.game-slot:is(:hover, :focus-visible) .play {
+  filter: brightness(1.15);
+}
+
+.game-slot:active .play {
+  transform: translateY(3px);
+}
+
+@media (max-width: 760px) {
+  .game-picker {
+    width: min(100%, 480px);
+    padding: 4svh 0 10svh;
+  }
+
+  .games-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .game-slot {
+    grid-template-columns: 30% 1fr;
+    grid-template-rows: auto auto auto;
+    justify-items: start;
+    padding: clamp(12px, 2svh, 18px) 14px;
+    text-align: left;
+    column-gap: 10px;
+  }
+
+  .game-slot img {
+    grid-row: 1 / -1;
+    width: 100%;
+    margin: 0;
+  }
+
+  .game-slot__name {
+    font-size: clamp(20px, 6.2vw, 28px);
+  }
+
+  .game-slot__description {
+    margin: 4px 0 8px;
+    max-width: 100%;
+    font-size: clamp(17px, 4.6vw, 20px);
+  }
+
+  .play {
+    width: 104px;
+    min-height: 32px;
+    font-size: 10px;
+    gap: 7px;
+    padding: 5px 8px 7px;
+    border-width: 2px;
+    box-shadow: inset 0 3px #ffffff70, inset 0 -4px #2c125247, 0 2px var(--ink);
+  }
+
+  .play .pixel-arrow {
+    width: 9px;
+    height: 10px;
+  }
+}
+
+@media (max-width: 760px) and (max-height: 700px) {
+  .lobby {
+    padding-top: 0;
+  }
+
+  .game-picker {
+    padding-block: 14px 7svh;
+  }
+
+  .game-picker h1 {
+    width: min(66%, 34svh);
+  }
+
+  .game-picker h2 {
+    margin: 8px 0 16px;
+  }
+
+  .games-grid {
+    gap: 12px;
+  }
+
+  .game-slot {
+    padding-block: 10px 12px;
+  }
+
+  .game-slot__description {
+    margin: 2px 0 5px;
+    line-height: 1;
+  }
+}

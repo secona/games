@@ -1,147 +1,65 @@
-.game-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
+:where(.game-button) {
+  padding: 0;
   border-radius: 0;
-  font: inherit;
-}
-
-.game-button--default {
-  padding: 10px 14px;
-  color: var(--on-primary);
-  background: var(--primary);
-  border: var(--line);
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 700;
   cursor: pointer;
+  touch-action: manipulation;
+  color: var(--paper);
+  border: 3px solid var(--rim);
+  background: var(--panel);
+  font: 16px var(--label);
 }
 
-.game-button--default:hover {
-  background: var(--primary-hover);
+.game-button:disabled {
+  cursor: default;
 }
 
 .game-button--icon,
 .game-button--close {
-  display: grid;
-  place-items: center;
-  width: 29px;
-  height: 29px;
-  padding: 0;
-  color: var(--on-primary);
-  border: 2px solid var(--ink);
-  font-family: var(--mono);
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.game-button--icon {
-  background: var(--primary);
-  box-shadow: 3px 3px 0 var(--ink);
-  font-size: 16px;
-  transition: transform 120ms ease, box-shadow 120ms ease;
-}
-
-.game-button--icon:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 5px 5px 0 var(--ink);
+  width: 40px;
+  height: 44px;
+  box-shadow: 0 4px var(--ink);
 }
 
 .game-button--close {
-  width: 28px;
-  height: 28px;
-  color: var(--on-error);
-  background: var(--error);
-  font-size: 21px;
+  font: 32px var(--mono);
 }
 
-.game-button--icon:focus-visible,
-.game-button--close:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
+.game-button--icon:hover,
+.game-button--close:hover {
+  color: var(--ink);
+  background: var(--mint);
 }
 
 .game-button--tile {
-  display: block;
+  position: relative;
+  display: grid;
+  place-items: center;
   width: 100%;
   aspect-ratio: 1;
-  padding: 0;
-  border: 2px solid var(--ink);
+  color: var(--ink);
   background: var(--paper);
-  cursor: pointer;
-  transition: transform 120ms ease, background-color 120ms ease, color 120ms ease;
-}
-
-.game-button--tile:not(:disabled):hover {
-  background: var(--tile-hover);
-  transform: translate(-2px, -2px);
+  border: 0;
+  box-shadow: inset 0 -5px rgb(44 18 82 / 25%), 0 3px var(--ink);
 }
 
 .game-button--tile:focus-visible {
   z-index: 1;
-  outline: 3px solid var(--error);
-  outline-offset: 2px;
+  outline: 4px solid var(--ink);
+  outline-offset: -5px;
 }
 
 .game-button--action {
-  display: block;
   width: 100%;
-  margin-top: 18px;
-  padding: 14px 16px;
-  color: var(--on-primary);
-  background: var(--primary);
-  border: var(--line);
-  box-shadow: 4px 4px 0 var(--ink);
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-align: left;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: transform 120ms ease, box-shadow 120ms ease;
 }
 
 .game-button--action.is-hidden {
   visibility: hidden;
-  pointer-events: none;
-}
-
-.game-button--action span {
-  float: right;
-  font-size: 18px;
-  line-height: 0.7;
 }
 
 .game-button--action:hover {
-  transform: translate(-3px, -3px);
-  box-shadow: 7px 7px 0 var(--ink);
+  filter: brightness(1.15);
 }
 
 .game-button--action:active {
-  transform: translate(0, 0);
-  box-shadow: 2px 2px 0 var(--ink);
-}
-
-.game-button--action:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 4px;
-}
-
-@media (max-width: 520px) {
-  .game-button--icon {
-    width: 26px;
-    height: 26px;
-    font-size: 14px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .game-button--icon,
-  .game-button--tile,
-  .game-button--action {
-    transition: none;
-  }
+  transform: translateY(3px);
 }

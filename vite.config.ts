@@ -15,14 +15,14 @@ export default defineConfig({
       includeAssets: ['apple-touch-icon.png'],
       manifest: {
         id: '/',
-        name: 'GAMES — games.secona.dev',
+        name: 'GAMES',
         short_name: 'GAMES',
         description: 'A collection of quick browser games.',
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        background_color: '#fff200',
-        theme_color: '#ffd400',
+        background_color: '#111032',
+        theme_color: '#111032',
         categories: ['games', 'entertainment'],
         icons: [
           {
@@ -63,29 +63,7 @@ export default defineConfig({
       workbox: {
         cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-            handler: 'StaleWhileRevalidate',
-            options: {
-              cacheName: 'google-font-stylesheets',
-            },
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'google-font-webfonts',
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 60 * 60 * 24 * 365,
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
-          },
-        ],
+        globPatterns: ['**/*.{js,css,html,png,ttf}'],
       },
     }),
     react(),

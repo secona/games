@@ -1,119 +1,67 @@
-.pair-hunt-content {
-  display: grid;
-  place-items: center;
-  min-height: calc(100svh - 88px);
-  padding: clamp(24px, 5vh, 52px) 7.5%;
-  box-sizing: border-box;
-}
-
 .pair-hunt-console {
-  width: min(100%, 520px);
-}
-
-.pair-board {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 3px;
-  width: 100%;
-  margin: 20px auto 18px;
-  padding: 3px;
-  border: var(--line);
-  background: var(--ink);
-  box-sizing: border-box;
-}
-
-.game-button--tile.pair-card {
-  display: grid;
-  place-items: center;
-  position: relative;
-  overflow: hidden;
-  border: 0;
-  color: var(--ink);
-  background: var(--paper);
-}
-
-.pair-card:not(.is-open):not(:disabled):hover {
-  background: var(--tile-hover);
-  transform: none;
+  --primary: var(--pink);
 }
 
 .pair-card__back {
-  width: 58%;
-  height: 58%;
-  color: inherit;
+  color: #62539c;
+  font-size: clamp(16px, 4svh, 30px);
 }
 
-.pair-card__icon {
-  display: none;
-  width: 58%;
-  height: 58%;
-}
-
-.pair-card.is-open {
-  color: var(--on-revealed);
-  background: var(--revealed);
-}
-
+.pair-card__icon,
 .pair-card.is-open .pair-card__back {
   display: none;
 }
 
 .pair-card.is-open .pair-card__icon {
   display: block;
+  width: 56%;
+  height: 56%;
+}
+
+.pair-card:not(.is-open):enabled:hover {
+  background: var(--tile-hover);
+}
+
+.pair-card.is-open {
+  background: var(--revealed);
 }
 
 .pair-card.is-matched {
-  opacity: 1;
-  color: var(--on-correct);
   background: var(--correct);
 }
 
-.pair-card.is-matched::after {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  content: '✓';
-  color: var(--paper);
-  background: var(--ink);
-  border-radius: 50%;
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
-}
-
 .pair-card.is-mismatch {
-  color: var(--on-error);
   background: var(--error);
 }
 
-@media (max-width: 520px) {
-  .pair-hunt-content {
-    min-height: calc(100svh - 72px);
-    padding: 24px 20px 32px;
-  }
-
-  .pair-board {
-    gap: 2px;
-    margin-top: 14px;
-    padding: 2px;
-  }
+.pair-card.is-matched::after,
+.pair-card.is-mismatch::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 2px;
+  content: '✓';
+  background: var(--ink);
+  color: white;
+  font: bold 12px/1 sans-serif;
 }
 
-@media (max-height: 720px) and (min-width: 521px) {
-  .pair-hunt-content {
-    padding-block: 20px 28px;
+.pair-card.is-mismatch::after {
+  content: '×';
+}
+
+.pair-board {
+  container-type: inline-size;
+}
+
+@container (width < 400px) {
+  .pair-card__back {
+    font-size: 5cqw;
   }
 
-  .pair-hunt-console {
-    width: min(100%, 540px);
-  }
-
-  .pair-board {
-    margin-block: 14px 12px;
+  .pair-card.is-matched::after,
+  .pair-card.is-mismatch::after {
+    font-size: 9px;
+    padding: 1px;
   }
 }
