@@ -7,7 +7,7 @@
 
 .game-picker {
   margin: auto;
-  width: min(100%, 976px);
+  width: min(100%, 1192px);
   padding: 2svh 0 11svh;
   text-align: center;
 }
@@ -61,8 +61,8 @@
 
 .games-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: clamp(16px, 2.2vw, 32px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 1.6vw, 24px);
 }
 
 .game-slot {
@@ -72,7 +72,7 @@
   grid-template-rows: auto auto 1fr auto;
   justify-items: center;
   align-items: center;
-  padding: clamp(20px, 3.8svh, 36px) clamp(16px, 2vw, 28px) 28px;
+  padding: clamp(20px, 3.8svh, 36px) clamp(16px, 1.5vw, 22px) 28px;
   transition: transform 120ms steps(2);
   filter: drop-shadow(0 6px var(--ink));
 }
@@ -83,6 +83,10 @@
 
 .game-slot:nth-child(2) {
   --primary: var(--pink);
+}
+
+.game-slot:nth-child(4) {
+  --primary: var(--revealed);
 }
 
 .game-slot::before,
@@ -109,7 +113,7 @@
 }
 
 .game-slot__name {
-  font: 700 clamp(22px, 2.9vw, 32px)/1.1 var(--display);
+  font: 700 clamp(22px, 2.36vw, 31px)/1.1 var(--display);
   text-shadow: 0 3px var(--ink);
 }
 
@@ -119,7 +123,7 @@
   margin: 10px 0 clamp(16px, 3svh, 28px);
   color: var(--subtle-ink);
   text-wrap: balance;
-  font-size: clamp(19px, 1.8vw, 22px);
+  font-size: clamp(19px, 1.64vw, 22px);
 }
 
 .play {
@@ -142,14 +146,14 @@
   transform: translateY(3px);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 979px) {
   .game-picker {
-    width: min(100%, 480px);
+    width: min(100%, 880px);
     padding: 4svh 0 10svh;
   }
 
   .games-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .game-slot {
@@ -168,7 +172,7 @@
   }
 
   .game-slot__name {
-    font-size: clamp(20px, 6.2vw, 28px);
+    font-size: clamp(20px, 6.2vw, 26px);
   }
 
   .game-slot__description {
@@ -193,7 +197,18 @@
   }
 }
 
-@media (max-width: 760px) and (max-height: 700px) {
+@media (max-width: 739px) {
+  .game-picker {
+    width: min(100%, 480px);
+    padding-block: 2svh 8svh;
+  }
+
+  .games-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 739px) and (max-height: 850px) {
   .lobby {
     padding-top: 0;
   }
@@ -221,5 +236,23 @@
   .game-slot__description {
     margin: 2px 0 5px;
     line-height: 1;
+  }
+}
+
+@media (max-width: 739px) and (max-height: 685px) {
+  .game-slot {
+    grid-template-columns: 23% 1fr;
+    grid-template-rows: auto auto;
+    padding: 12px;
+    gap: 6px;
+  }
+
+  .game-slot img {
+    max-height: 62px;
+    object-fit: contain;
+  }
+
+  .game-slot__description {
+    display: none;
   }
 }

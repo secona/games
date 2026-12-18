@@ -17,6 +17,11 @@ const games = [
     name: 'Ricochet',
     description: 'Remember the angles and predict the exit.',
   },
+  {
+    path: '/number-recall',
+    name: 'Number Recall',
+    description: 'Memorize the numbers, then tap them in order.',
+  },
 ] as const
 
 function HomePage() {

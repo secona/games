@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as NumberRecallRouteImport } from './routes/number-recall'
 import { Route as PairHuntRouteImport } from './routes/pair-hunt'
 import { Route as PatternRecallRouteImport } from './routes/pattern-recall'
 import { Route as RicochetRouteImport } from './routes/ricochet'
@@ -17,6 +18,11 @@ import { Route as RicochetRouteImport } from './routes/ricochet'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NumberRecallRoute = NumberRecallRouteImport.update({
+  id: '/number-recall',
+  path: '/number-recall',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PairHuntRoute = PairHuntRouteImport.update({
@@ -37,12 +43,14 @@ const RicochetRoute = RicochetRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/number-recall': typeof NumberRecallRoute
   '/pair-hunt': typeof PairHuntRoute
   '/pattern-recall': typeof PatternRecallRoute
   '/ricochet': typeof RicochetRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/number-recall': typeof NumberRecallRoute
   '/pair-hunt': typeof PairHuntRoute
   '/pattern-recall': typeof PatternRecallRoute
   '/ricochet': typeof RicochetRoute
@@ -50,20 +58,29 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/number-recall': typeof NumberRecallRoute
   '/pair-hunt': typeof PairHuntRoute
   '/pattern-recall': typeof PatternRecallRoute
   '/ricochet': typeof RicochetRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/pair-hunt' | '/pattern-recall' | '/ricochet'
+  fullPaths:
+    '/' | '/number-recall' | '/pair-hunt' | '/pattern-recall' | '/ricochet'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/pair-hunt' | '/pattern-recall' | '/ricochet'
-  id: '__root__' | '/' | '/pair-hunt' | '/pattern-recall' | '/ricochet'
+  to: '/' | '/number-recall' | '/pair-hunt' | '/pattern-recall' | '/ricochet'
+  id:
+    | '__root__'
+    | '/'
+    | '/number-recall'
+    | '/pair-hunt'
+    | '/pattern-recall'
+    | '/ricochet'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  NumberRecallRoute: typeof NumberRecallRoute
   PairHuntRoute: typeof PairHuntRoute
   PatternRecallRoute: typeof PatternRecallRoute
   RicochetRoute: typeof RicochetRoute
@@ -76,6 +93,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/number-recall': {
+      id: '/number-recall'
+      path: '/number-recall'
+      fullPath: '/number-recall'
+      preLoaderRoute: typeof NumberRecallRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pair-hunt': {
@@ -104,6 +128,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  NumberRecallRoute: NumberRecallRoute,
   PairHuntRoute: PairHuntRoute,
   PatternRecallRoute: PatternRecallRoute,
   RicochetRoute: RicochetRoute,

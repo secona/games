@@ -1,0 +1,80 @@
+.pattern-console {
+  --primary: var(--mint);
+}
+
+.recall-console .difficulty {
+  grid-template-columns: 1fr 1.3fr 1fr 1.3fr;
+}
+
+.recall-console .difficulty-option {
+  font-size: clamp(9px, 2.4cqw, 12px);
+  gap: 3px;
+}
+
+.memory-board {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.memory-tile:enabled:not(.is-selected):hover {
+  background: var(--tile-hover);
+}
+
+.memory-tile.is-revealed {
+  background: var(--revealed);
+}
+
+.memory-tile.is-answer {
+  background: var(--error);
+}
+
+.memory-tile.is-selected {
+  background: var(--correct);
+}
+
+.pattern-console .memory-tile::after {
+  font: bold clamp(20px, 5svh, 38px)/1 sans-serif;
+}
+
+.pattern-console .memory-tile.is-revealed::after {
+  content: '◆';
+}
+
+.pattern-console .memory-tile.is-answer::after {
+  content: '×';
+}
+
+.pattern-console .memory-tile.is-selected::after {
+  content: '✓';
+}
+
+.number-console {
+  --primary: var(--revealed);
+}
+
+.number-console .memory-tile {
+  font: clamp(19px, min(6vw, 4svh), 36px) var(--label);
+}
+
+.number-console .memory-tile.is-answer:not(.is-selected, .is-wrong) {
+  background: var(--revealed);
+}
+
+.number-console .memory-tile.is-wrong {
+  background: var(--error);
+}
+
+.number-console .memory-tile.is-selected::after,
+.number-console .memory-tile.is-wrong::after {
+  content: '✓';
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 2px;
+  font: bold clamp(10px, 1.8svh, 16px)/1 sans-serif;
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.number-console .memory-tile.is-wrong::after {
+  content: '×';
+}
